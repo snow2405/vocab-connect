@@ -95,10 +95,12 @@ select { min-width: 85px; }
   .header { padding: 23px 0; }
   .setup { align-items: stretch; flex-direction: column; gap: 20px; padding: 18px 0; }
   .set-info { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .set-selector { min-width: 0; flex: 1; }
-  .controls { width: 100%; flex-wrap: wrap; }
-  .controls .primary { margin-left: auto; }
-  .pair-control { font-size: 12px; gap: 6px; }
+  .set-selector { min-width: 0; flex: 1; max-width: 58vw; }
+  .controls { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .controls .primary { grid-column: 1 / -1; width: 100%; margin: 0; }
+  .pair-control { font-size: 12px; gap: 6px; min-width: 0; }
+  .pair-control select { width: 100%; min-width: 0; }
+  .custom-count { width: 100%; }
   select, .custom-count { height: 42px; }
   .primary { min-height: 44px; }
   .text-button, .fullscreen-setting { min-height: 44px; }
@@ -121,7 +123,8 @@ select { min-width: 85px; }
   .header h1 { font-size: 18px; }
   .set-info > span { white-space: nowrap; font-size: 11px; }
   .controls { gap: 8px; }
-  .pair-control { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .pair-control { font-size: 11px; gap: 4px; }
+  .pair-control select { min-width: 0; }
   .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile { min-height: 105px; }
   .modal { padding: 22px; }
