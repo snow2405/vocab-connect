@@ -37,13 +37,30 @@ h2 { margin: 0; font-size: 16px; font-weight: 500; overflow-wrap: anywhere; }
 .set-selector { font-size: 16px; font-weight: 500; max-width: 100%; }
 .set-info > span { display: block; font-size: 12px; color: #7a879a; margin-top: 7px; }
 .controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.fixed-board { height: 100dvh; display: flex; flex-direction: column; padding-bottom: 20px; overflow: hidden; }
-.fixed-board .board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.fixed-board .play-header { flex-shrink: 0; }
-.fixed-board .tile-grid { flex: 1; min-height: 0; overflow: hidden; }
-.fixed-board .tile { min-height: 0; height: 100%; overflow: auto; padding: 12px; font-size: clamp(12px, 1.5vw, 18px); }
-.fixed-board .tile.long-text { font-size: 12px; }
-.fixed-board .complete { margin: auto; }
+.fixed-board { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: 48px; overflow: hidden; }
+.fixed-board .board { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.fixed-board .play-header { flex-shrink: 0; min-height: 100px; margin-bottom: 16px; }
+.fixed-board .tile-grid {
+  flex: 0 1 auto;
+  min-height: 0;
+  min-width: 0;
+  height: calc(var(--fixed-rows, 4) * var(--tile-height, 160px) + (var(--fixed-rows, 4) - 1) * var(--fixed-gap, 14px));
+  gap: var(--fixed-gap, 14px);
+  overflow: hidden;
+}
+.fixed-board .tile { min-height: 0; height: 100%; overflow: auto; padding: 16px; font-size: clamp(12px, 1.1vw, 17px); }
+.fixed-board .tile.long-text { font-size: 13px; }
+.fixed-board .complete { margin: auto; padding: 0; min-height: 40vh; }
+
+@media (min-width: 751px) {
+  .app.playing { padding-left: 6vw; padding-right: 6vw; }
+  .play-header { min-height: 100px; margin-bottom: 16px; }
+  .tile-grid { gap: 14px; }
+  .tile { min-height: 160px; padding: 24px 20px; }
+  .fixed-board .tile { padding: clamp(12px, 1.3vw, 24px) clamp(10px, 1.4vw, 20px); }
+  .playing .tile { min-height: 160px; }
+  .fixed-board.playing .tile { min-height: 0; }
+}
 .pair-control { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #778397; }
 select, .custom-count { border: 1px solid #d9e1ec; background: white; color: #263b5c; height: 38px; border-radius: 6px; padding: 0 10px; }
 select { min-width: 85px; }
@@ -92,7 +109,10 @@ select { min-width: 85px; }
 
 @media (max-width: 750px) {
   .app { padding: 0 16px 20px; }
-  .header { padding: 23px 0; }
+  .fixed-board .tile-grid { min-width: 0; }
+  .header, .fixed-board .play-header { padding: 23px 0; }
+  .fixed-board { padding-bottom: 20px; }
+  .fixed-board .play-header { min-height: 66px; margin-bottom: 0; }
   .setup { align-items: stretch; flex-direction: column; gap: 20px; padding: 18px 0; }
   .set-info { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .set-selector { min-width: 0; flex: 1; max-width: 58vw; }
@@ -109,11 +129,11 @@ select { min-width: 85px; }
   .tile { min-height: 104px; font-size: 13px; padding: 12px 8px; }
   .tile.long-text { font-size: 11px; }
   .playing .tile { min-height: 130px; }
-  .play-header { min-height: 66px; grid-template-columns: 1fr auto; }
+  .fixed-board.playing .tile { min-height: 0; }
+  .play-header { min-height: 66px; grid-template-columns: 1fr auto; padding-top: 0; }
   .play-label { display: none; }
   .progress { text-align: left; }
   .exit-button { width: 44px; height: 44px; font-size: 30px; }
-  .fixed-board { padding-bottom: 12px; }
   .fixed-board .tile { padding: 10px 6px; }
   .modal { padding: 24px 20px; }
   .modal input:not([type=file]), .modal textarea { min-height: 44px; }

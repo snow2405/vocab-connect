@@ -65,10 +65,25 @@ export function matches(a, b, cards) {
   return cards.some(card => card.term === term && card.definition === definition);
 }
 
-export function fixedLayout(width, height) {
-  const columns = Math.max(2, Math.min(6, Math.floor(width / 180)));
-  const rows = Math.max(1, Math.floor(height / 125));
-  return { columns, rows, capacity: Math.floor(columns * rows / 2) * 2 };
+export function fixedLayout(width, height, mobile = false) {
+  // Account for the same side padding and header/footer space the CSS uses.
+  const gap = mobile ? 9 : 14;
+  const sidePadding = mobile ? 16 : Math.min(120, width * 0.06);
+  const topSpace = mobile ? 66 : 100;
+  const bottomSpace = mobile ? 20 : 48;
+  const contentWidth = Math.max(160, Math.min(1500, width) - 2 * sidePadding);
+  const contentHeight = Math.max(180, height - topSpace - bottomSpace);
+
+  const columns = mobile
+    ? 2
+    : Math.max(2, Math.min(4, Math.floor((contentWidth + gap) / (190 + gap))));
+  const rows = Math.max(2, Math.min(mobile ? 5 : 4, Math.floor((contentHeight + gap) / (110 + gap))));
+  const capacity = Math.floor(columns * rows / 2) * 2;
+  const tileHeight = Math.max(
+    mobile ? 104 : 110,
+    Math.min(mobile ? 140 : 160, (contentHeight - (rows - 1) * gap) / rows),
+  );
+  return { columns, rows, capacity, gap, tileHeight };
 }
 
 export function resizeFixedRound(game, capacity) {
@@ -80,11 +95,23 @@ export function resizeFixedRound(game, capacity) {
   const pairs = [...groups.values()];
   const visible = pairs.splice(0, Math.max(1, Math.floor(capacity / 2)));
   const tiles = shuffle(visible.flat());
-  return { ...game, tiles: [...tiles, ...Array(Math.max(0, capacity - tiles.length)).fill(null)], queue: pairs };
+  return {
+    ...game,
+    tiles: [...tiles, ...Array(Math.max(0, capacity - tiles.length)).fill(null)],
+    queue: pairs,
+    // Preserve the refill counter when resizing so a batch isn't lost.
+    pending: (game.pending || 0) % (game.refillBatch || REFILL_BATCH),
+  };
 }
 
-export function createRound(cards, count, fixed = false, capacity = 2) {
-  const game = { tiles: makeBoard(cards, count), matched: [], completed: 0, total: Math.min(count, cards.length), fixed, queue: [] };
+export const REFILL_BATCH = 3;
+export const MOBILE_REFILL_BATCH = 2;
+
+export function createRound(cards, count, fixed = false, capacity = 2, batch = REFILL_BATCH) {
+  const game = {
+    tiles: makeBoard(cards, count), matched: [], completed: 0, total: Math.min(count, cards.length),
+    fixed, queue: [], pending: 0, refillBatch: batch,
+  };
   return fixed ? resizeFixedRound(game, capacity) : game;
 }
 
@@ -98,16 +125,26 @@ export function fixedMatches(a, b, tiles) {
   return !!aOther && !!bOther && (a.text === bOther.text || b.text === aOther.text);
 }
 
-export function completeMatch(game, ids) {
+export function completeMatch(game, ids, capacity = game.tiles.length, batch = REFILL_BATCH) {
   if (!game.fixed) return { ...game, completed: game.completed + 1, matched: [...game.matched, ...ids] };
   const [a, b] = ids.map(id => game.tiles.find(t => t?.id === id));
-  const queue = [...game.queue];
-  const fresh = shuffle(queue.shift() || []);
+  // Re-pair leftovers when two indistinguishable words were interchanged.
   const tiles = game.tiles.map(tile => {
     if (!tile) return null;
-    if (ids.includes(tile.id)) return fresh.shift() || null;
-    // Re-pair leftovers when two indistinguishable words were interchanged.
+    if (ids.includes(tile.id)) return null;
     return tile.pair === b.pair && a.pair !== b.pair ? { ...tile, pair: a.pair } : tile;
   });
-  return { ...game, tiles, queue, completed: game.completed + 1 };
+  let queue = [...game.queue];
+  const pending = (game.pending || 0) + 1;
+  // Wait for a batch, but refill leftover pairs near the end so the board never gets stuck.
+  const lowQueue = queue.length <= batch;
+  if (pending >= batch || lowQueue) {
+    const empty = tiles.reduce((n, tile) => n + (tile ? 0 : 1), 0);
+    const refillCount = Math.min(empty / 2, queue.length, batch);
+    const fresh = shuffle(queue.splice(0, refillCount).flat());
+    let index = 0;
+    for (let i = 0; i < tiles.length && index < fresh.length; i++) if (!tiles[i]) tiles[i] = fresh[index++];
+    return { ...game, tiles, queue, pending: 0, completed: game.completed + 1 };
+  }
+  return { ...game, tiles, queue, pending, completed: game.completed + 1 };
 }

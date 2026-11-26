@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import initialCSV from '../natulang-11-20.csv?raw';
 import firstCSV from '../natulang-1-10.csv?raw';
-import { completeMatch, createRound, fixedLayout, fixedMatches, matches, parseCards, resizeFixedRound } from './game';
+import { completeMatch, createRound, fixedLayout, fixedMatches, MOBILE_REFILL_BATCH, matches, parseCards, resizeFixedRound } from './game';
 import { addSets, loadLibrary, LIBRARY_STORAGE } from './library';
 import './styles.css';
 
@@ -21,7 +21,9 @@ function App() {
   const [mode, setMode] = useState('6');
   const [custom, setCustom] = useState('20');
   const [boardMode, setBoardMode] = useState('scrolling');
-  const [layout, setLayout] = useState({ columns: 2, rows: 1, capacity: 2 });
+  const [viewport, setViewport] = useState(() => ({ width: innerWidth, height: innerHeight }));
+  const mobile = viewport.width <= 750;
+  const layout = fixedLayout(viewport.width, viewport.height, mobile);
   const [game, setGame] = useState(null);
   const [selected, setSelected] = useState(null);
   const [feedback, setFeedback] = useState(null);
@@ -31,7 +33,6 @@ function App() {
   });
   const [notice, setNotice] = useState('');
   const feedbackTimer = useRef(null);
-  const grid = useRef(null);
   const done = game && game.completed === game.total;
   const requested = mode === 'all' ? set.cards.length : Number(mode === 'custom' ? custom : mode);
   const count = Math.min(set.cards.length, requested);
@@ -43,21 +44,20 @@ function App() {
   }, [library]);
   useEffect(() => () => clearTimeout(feedbackTimer.current), []);
   useEffect(() => {
-    if (!game?.fixed || done || !grid.current) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const next = fixedLayout(entry.contentRect.width, entry.contentRect.height);
-      setLayout(old => old.columns === next.columns && old.rows === next.rows ? old : next);
-      setGame(current => {
-        if (!current?.fixed || current.tiles.length === next.capacity) return current;
-        clearTimeout(feedbackTimer.current);
-        setSelected(null);
-        setFeedback(null);
-        return resizeFixedRound(current, next.capacity);
-      });
+    const onResize = () => setViewport({ width: innerWidth, height: innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  useEffect(() => {
+    if (!game?.fixed || done) return;
+    setGame(current => {
+      if (!current?.fixed || current.tiles.length === layout.capacity) return current;
+      clearTimeout(feedbackTimer.current);
+      setSelected(null);
+      setFeedback(null);
+      return resizeFixedRound(current, layout.capacity);
     });
-    observer.observe(grid.current);
-    return () => observer.disconnect();
-  }, [game?.fixed, done]);
+  }, [layout.columns, layout.rows, done]);
   useEffect(() => {
     const handler = e => {
       if (e.key === 'Escape') { setSelected(null); setImportOpen(false); }
@@ -77,7 +77,8 @@ function App() {
     setSelected(null);
     setFeedback(null);
     setNotice('');
-    setGame(createRound(set.cards, count, boardMode === 'fixed', layout.capacity));
+    const batch = mobile ? MOBILE_REFILL_BATCH : 3;
+    setGame(createRound(set.cards, count, boardMode === 'fixed', layout.capacity, batch));
   }
 
   function exit() {
@@ -96,7 +97,7 @@ function App() {
     const ids = [selected.id, tile.id];
     setFeedback({ ids, correct });
     feedbackTimer.current = setTimeout(() => {
-      if (correct) setGame(g => completeMatch(g, ids));
+      if (correct) setGame(g => completeMatch(g, ids, g.tiles.length, g.refillBatch || 3));
       setSelected(null);
       setFeedback(null);
     }, correct ? 250 : 600);
@@ -162,7 +163,13 @@ function App() {
           <button className="exit-button" aria-label="Exit round and show settings" title="Exit round" onClick={exit}>×</button>
         </div>
         {done ? <div className="complete"><h2>All matched.</h2><button className="primary" onClick={start}>Play again</button></div> :
-          <div ref={grid} className="tile-grid" style={game.fixed ? { gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${layout.rows}, minmax(0, 1fr))` } : undefined}>
+          <div className="tile-grid" style={game.fixed ? {
+            '--fixed-rows': layout.rows,
+            '--fixed-gap': `${layout.gap}px`,
+            '--tile-height': `${layout.tileHeight}px`,
+            gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${layout.rows}, minmax(0, 1fr))`,
+          } : undefined}>
             <span className="sr-only" role="status" aria-live="polite">{feedback ? feedback.correct ? 'Correct match' : 'Not a match. Try again.' : ''}</span>
             {game.tiles.map((tile, index) => {
               if (!tile) return <div className="tile-placeholder" key={`empty-${index}`} aria-hidden="true" />;
