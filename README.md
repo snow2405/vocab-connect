@@ -1,0 +1,34 @@
+# Vocab Connect
+
+A local-first React matching game. Includes **natulang 1–10** (111 pairs) and **natulang 11–20** (84 pairs), downloaded from Quizlet.
+
+## Run locally
+
+```sh
+npm install
+npm run dev
+```
+
+Open the localhost URL printed by Vite.
+
+## Features
+
+- 6, custom, 50, or all pairs in one scrollable board.
+- Minimal blue-and-white board with randomized rounds, matching feedback, and a progress count.
+- Optional fullscreen. Setup controls stay hidden during rounds; exit with × to change settings.
+- **Scrolling:** all selected pairs on one scrollable board.
+- **Infinite-fixed:** screen-sized board that refills matched slots with new complete pairs until the selected round is finished. Every active card has a match on screen; resizes preserve remaining vocabulary and progress.
+- Import semicolon CSV or tab-separated Quizlet exports (paste or file).
+- Select a vocabulary set before starting. Import multiple CSV files at once; imports add to your library rather than replacing earlier sets.
+- Library and selection saved in this browser's local storage, with migration of previously imported vocabulary.
+- No backend, account, or automatic Quizlet URL importer.
+
+## Verify / build
+
+```sh
+npm test
+npm run build
+```
+
+For Vercel, use the **Vite** preset, build command `npm run build`, output `dist`.
+No deployment has been performed. Uses system fonts with no external UI resources.

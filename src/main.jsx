@@ -1,0 +1,249 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import initialCSV from '../natulang-11-20.csv?raw';
+import firstCSV from '../natulang-1-10.csv?raw';
+import { completeMatch, createRound, fixedLayout, fixedMatches, matches, parseCards, resizeFixedRound } from './game';
+import { addSets, loadLibrary, LIBRARY_STORAGE } from './library';
+import './styles.css';
+
+const BUILTIN_SETS = [
+  { id: 'quizlet-1238239039', name: 'natulang 1–10', cards: parseCards(firstCSV) },
+  { id: 'quizlet-1238943914', name: 'natulang 11–20', cards: parseCards(initialCSV) },
+];
+function initialLibrary() {
+  try { return loadLibrary(localStorage, BUILTIN_SETS); }
+  catch { return { sets: BUILTIN_SETS, selectedId: BUILTIN_SETS[0].id }; }
+}
+
+function App() {
+  const [library, setLibrary] = useState(initialLibrary);
+  const set = library.sets.find(s => s.id === library.selectedId) || library.sets[0];
+  const [mode, setMode] = useState('6');
+  const [custom, setCustom] = useState('20');
+  const [boardMode, setBoardMode] = useState('scrolling');
+  const [layout, setLayout] = useState({ columns: 2, rows: 1, capacity: 2 });
+  const [game, setGame] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(() => {
+    try { return localStorage.getItem('connect-fullscreen') === 'true'; } catch { return false; }
+  });
+  const [notice, setNotice] = useState('');
+  const feedbackTimer = useRef(null);
+  const grid = useRef(null);
+  const done = game && game.completed === game.total;
+  const requested = mode === 'all' ? set.cards.length : Number(mode === 'custom' ? custom : mode);
+  const count = Math.min(set.cards.length, requested);
+  const validCount = Number.isInteger(requested) && requested > 0;
+
+  useEffect(() => {
+    try { localStorage.setItem(LIBRARY_STORAGE, JSON.stringify(library)); }
+    catch { setNotice('Browser storage is unavailable. Your imported sets won’t be saved after reload.'); }
+  }, [library]);
+  useEffect(() => () => clearTimeout(feedbackTimer.current), []);
+  useEffect(() => {
+    if (!game?.fixed || done || !grid.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = fixedLayout(entry.contentRect.width, entry.contentRect.height);
+      setLayout(old => old.columns === next.columns && old.rows === next.rows ? old : next);
+      setGame(current => {
+        if (!current?.fixed || current.tiles.length === next.capacity) return current;
+        clearTimeout(feedbackTimer.current);
+        setSelected(null);
+        setFeedback(null);
+        return resizeFixedRound(current, next.capacity);
+      });
+    });
+    observer.observe(grid.current);
+    return () => observer.disconnect();
+  }, [game?.fixed, done]);
+  useEffect(() => {
+    const handler = e => {
+      if (e.key === 'Escape') { setSelected(null); setImportOpen(false); }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
+  function start() {
+    if (!validCount) return;
+    if (fullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {
+        setNotice('Fullscreen isn’t available in this browser.');
+      });
+    }
+    clearTimeout(feedbackTimer.current);
+    setSelected(null);
+    setFeedback(null);
+    setNotice('');
+    setGame(createRound(set.cards, count, boardMode === 'fixed', layout.capacity));
+  }
+
+  function exit() {
+    clearTimeout(feedbackTimer.current);
+    setGame(null);
+    setSelected(null);
+    setFeedback(null);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }
+
+  function choose(tile) {
+    if (feedback || done || game.matched.includes(tile.id)) return;
+    if (!selected) { setSelected(tile); return; }
+    if (selected.id === tile.id) { setSelected(null); return; }
+    const correct = game.fixed ? fixedMatches(selected, tile, game.tiles) : matches(selected, tile, set.cards);
+    const ids = [selected.id, tile.id];
+    setFeedback({ ids, correct });
+    feedbackTimer.current = setTimeout(() => {
+      if (correct) setGame(g => completeMatch(g, ids));
+      setSelected(null);
+      setFeedback(null);
+    }, correct ? 250 : 600);
+  }
+
+  function importSets(incoming) {
+    const next = addSets(library.sets, incoming);
+    setLibrary(next);
+    clearTimeout(feedbackTimer.current);
+    setGame(null);
+    setSelected(null);
+    setFeedback(null);
+    setImportOpen(false);
+  }
+
+  return <main className={`app ${game ? 'playing' : ''} ${game?.fixed ? 'fixed-board' : ''}`}>
+    {!game && <><header className="header">
+      <h1>Connect</h1>
+      <button className="text-button" onClick={() => setImportOpen(true)}>Import set</button>
+    </header>
+
+    <section className="setup" aria-label="Round settings">
+      <div className="set-info">
+        <select className="set-selector" aria-label="Vocabulary set" value={set.id} onChange={e => setLibrary(l => ({ ...l, selectedId: e.target.value }))}>
+          {library.sets.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+        <span>{set.cards.length} pairs</span>
+      </div>
+      <div className="controls">
+        <label className="pair-control">Mode
+          <select value={boardMode} onChange={e => setBoardMode(e.target.value)}>
+            <option value="scrolling">Scrolling</option>
+            <option value="fixed">Infinite-fixed</option>
+          </select>
+        </label>
+        <label className="pair-control">Pairs
+          <select value={mode} onChange={e => setMode(e.target.value)}>
+            <option value="6">6</option>
+            <option value="custom">Custom</option>
+            <option value="50">50</option>
+            <option value="all">All</option>
+          </select>
+        </label>
+        {mode === 'custom' && <input className="custom-count" aria-label="Number of pairs" type="number" min="1" max={set.cards.length} value={custom} onChange={e => setCustom(e.target.value)} />}
+        <button className="primary" disabled={!validCount} onClick={start}>{game ? 'New round' : 'Start'}</button>
+      </div>
+    </section>
+    <label className="fullscreen-setting">
+      <input type="checkbox" checked={fullscreen} onChange={e => {
+        setFullscreen(e.target.checked);
+        try { localStorage.setItem('connect-fullscreen', String(e.target.checked)); } catch {}
+      }} />
+      Play in fullscreen
+    </label>
+    {(!validCount || requested > set.cards.length) && <p className="hint">{validCount ? `Using all ${set.cards.length} pairs in this set.` : 'Enter a positive whole number.'}</p>}
+    </>}
+
+    {game &&
+      <section className="board" aria-label="Matching board">
+        <div className="play-header">
+          <span className="play-label">Match</span>
+          <div className="progress" role="status" aria-live="polite">{game.completed} / {game.total}</div>
+          <button className="exit-button" aria-label="Exit round and show settings" title="Exit round" onClick={exit}>×</button>
+        </div>
+        {done ? <div className="complete"><h2>All matched.</h2><button className="primary" onClick={start}>Play again</button></div> :
+          <div ref={grid} className="tile-grid" style={game.fixed ? { gridTemplateColumns: `repeat(${layout.columns}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${layout.rows}, minmax(0, 1fr))` } : undefined}>
+            <span className="sr-only" role="status" aria-live="polite">{feedback ? feedback.correct ? 'Correct match' : 'Not a match. Try again.' : ''}</span>
+            {game.tiles.map((tile, index) => {
+              if (!tile) return <div className="tile-placeholder" key={`empty-${index}`} aria-hidden="true" />;
+              const matched = game.matched.includes(tile.id);
+              const state = feedback?.ids.includes(tile.id)
+                ? feedback.correct ? 'correct' : 'wrong'
+                : selected?.id === tile.id ? 'selected' : '';
+              return <button key={tile.id}
+                className={`tile ${state} ${matched ? 'matched' : ''} ${tile.text.length > 75 ? 'long-text' : ''}`}
+                onClick={() => choose(tile)}
+                disabled={matched || !!feedback}
+                aria-hidden={matched || undefined}
+                aria-pressed={selected?.id === tile.id}>
+                {tile.text}
+              </button>;
+            })}
+          </div>}
+      </section>}
+    {notice && <p className="hint" role="status">{notice}</p>}
+    {importOpen && <ImportModal onClose={() => setImportOpen(false)} onImport={importSets} />}
+  </main>;
+}
+
+function ImportModal({ onClose, onImport }) {
+  const [name, setName] = useState('');
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const [files, setFiles] = useState([]);
+  const [reading, setReading] = useState(false);
+  const input = useRef(null);
+  useEffect(() => {
+    const previous = document.activeElement;
+    input.current?.focus();
+    return () => previous?.focus();
+  }, []);
+
+  async function fileChange(e) {
+    const chosen = [...(e.target.files || [])];
+    if (!chosen.length) { setFiles([]); return; }
+    setReading(true);
+    try {
+      const parsed = await Promise.all(chosen.map(async file => {
+        try { return { name: file.name.replace(/\.[^.]+$/, ''), cards: parseCards(await file.text()) }; }
+        catch (e) { throw new Error(`${file.name}: ${e.message}`); }
+      }));
+      setFiles(parsed);
+      setError('');
+    } catch (e) { setFiles([]); setError(e.message); }
+    finally { setReading(false); }
+  }
+  function submit(e) {
+    e.preventDefault();
+    if (reading) return;
+    try {
+      const incoming = [...files];
+      if (text.trim()) incoming.push({ name: name.trim() || 'My vocabulary', cards: parseCards(text) });
+      if (!incoming.length) throw new Error('Choose files or paste vocabulary first.');
+      onImport(incoming);
+    }
+    catch (e) { setError(e.message); }
+  }
+  return <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <dialog open aria-modal="true" className="modal" aria-labelledby="import-title" onKeyDown={e => {
+      if (e.key !== 'Tab') return;
+      const focusable = [...e.currentTarget.querySelectorAll('button, input, textarea')];
+      const first = focusable[0], last = focusable.at(-1);
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }}>
+      <div className="modal-header"><h2 id="import-title">Import set</h2><button className="text-button" onClick={onClose}>Cancel</button></div>
+      <form onSubmit={submit}>
+        <label>Set name<input ref={input} value={name} onChange={e => setName(e.target.value)} placeholder="My vocabulary" /></label>
+        <label className="file-label">CSV or text files<input type="file" multiple accept=".csv,.txt,.tsv" onChange={fileChange} /></label>
+        {files.length > 0 && <p className="hint">{files.map(f => `${f.name} (${f.cards.length} pairs)`).join(' · ')}</p>}
+        <label>Or paste vocabulary<textarea value={text} onChange={e => setText(e.target.value)} placeholder={'sure;авжеж\npharmacy;аптека'} rows="7" /></label>
+        <p className="hint">One pair per line, separated by a semicolon or tab.</p>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button className="primary" type="submit" disabled={reading}>{reading ? 'Reading…' : 'Add to library'}</button>
+      </form>
+    </dialog>
+  </div>;
+}
+
+createRoot(document.getElementById('root')).render(<App />);
