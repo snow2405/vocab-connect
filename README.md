@@ -31,4 +31,4 @@ npm run build
 ```
 
 For Vercel, use the **Vite** preset, build command `npm run build`, output `dist`.
-No deployment has been performed. Uses system fonts with no external UI resources.
+Production deployment: https://vocab-connect.vercel.app (free tier), linked to `snow2405/vocab-connect` for automatic deploys from `main`. Uses system fonts with no external UI resources.
