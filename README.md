@@ -31,11 +31,14 @@ npm test
 npm run build
 ```
 
-Audio clips are committed in `public/audio`. To regenerate them locally (requires `espeak-ng` and downloads the Piper model into the ignored `models/` folder):
+Audio clips are committed in `public/audio`. To regenerate them locally, install `espeak-ng` and the one-off generator, then run:
 
 ```sh
+npm install --no-save pipertts
 npm run audio
 ```
+
+The Piper model downloads into the ignored `models/` folder and is not part of the site.
 
 For Vercel, use the **Vite** preset, build command `npm run build`, output `dist`.
 Production deployment: https://vocab-connect.vercel.app (free tier), linked to `snow2405/vocab-connect` for automatic deploys from `main`. Uses system fonts with no external UI resources.
