@@ -21,6 +21,7 @@ Open the localhost URL printed by Vite.
 - Import semicolon CSV or tab-separated Quizlet exports (paste or file).
 - Select a vocabulary set before starting. Import multiple CSV files at once; imports add to your library rather than replacing earlier sets.
 - Library and selection saved in this browser's local storage, with migration of previously imported vocabulary.
+- Click any Ukrainian card to hear it pronounced with bundled offline audio (Piper "Tetiana" voice). Mute is available in the header and during a round, and the preference is saved locally.
 - No backend, account, or automatic Quizlet URL importer.
 
 ## Verify / build
@@ -28,6 +29,12 @@ Open the localhost URL printed by Vite.
 ```sh
 npm test
 npm run build
+```
+
+Audio clips are committed in `public/audio`. To regenerate them locally (requires `espeak-ng` and downloads the Piper model into the ignored `models/` folder):
+
+```sh
+npm run audio
 ```
 
 For Vercel, use the **Vite** preset, build command `npm run build`, output `dist`.

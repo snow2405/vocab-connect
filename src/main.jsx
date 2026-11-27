@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AudioLines, Volume2, VolumeX } from 'lucide-react';
 import initialCSV from '../natulang-11-20.csv?raw';
 import firstCSV from '../natulang-1-10.csv?raw';
+import { audioMap } from './audioMap.js';
 import { completeMatch, createRound, fixedLayout, fixedMatches, MOBILE_REFILL_BATCH, matches, parseCards, resizeFixedRound } from './game';
 import { addSets, loadLibrary, LIBRARY_STORAGE } from './library';
 import './styles.css';
@@ -32,7 +34,11 @@ function App() {
     try { return localStorage.getItem('connect-fullscreen') === 'true'; } catch { return false; }
   });
   const [notice, setNotice] = useState('');
+  const [muted, setMuted] = useState(() => {
+    try { return localStorage.getItem('connect-muted') === 'true'; } catch { return false; }
+  });
   const feedbackTimer = useRef(null);
+  const audioRef = useRef(null);
   const done = game && game.completed === game.total;
   const requested = mode === 'all' ? set.cards.length : Number(mode === 'custom' ? custom : mode);
   const count = Math.min(set.cards.length, requested);
@@ -42,7 +48,35 @@ function App() {
     try { localStorage.setItem(LIBRARY_STORAGE, JSON.stringify(library)); }
     catch { setNotice('Browser storage is unavailable. Your imported sets won’t be saved after reload.'); }
   }, [library]);
-  useEffect(() => () => clearTimeout(feedbackTimer.current), []);
+  useEffect(() => () => {
+    clearTimeout(feedbackTimer.current);
+    if (audioRef.current) audioRef.current.pause();
+  }, []);
+
+  function stopAudio() {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+  }
+
+  function speak(text) {
+    if (muted) return;
+    const src = audioMap[text.trim()];
+    if (!src) return;
+    stopAudio();
+    const audio = new Audio(src);
+    audioRef.current = audio;
+    audio.play().catch(() => {});
+  }
+
+  function toggleMute() {
+    const next = !muted;
+    setMuted(next);
+    try { localStorage.setItem('connect-muted', String(next)); } catch {}
+    if (next) stopAudio();
+  }
   useEffect(() => {
     const onResize = () => setViewport({ width: innerWidth, height: innerHeight });
     window.addEventListener('resize', onResize);
@@ -74,6 +108,7 @@ function App() {
       });
     }
     clearTimeout(feedbackTimer.current);
+    stopAudio();
     setSelected(null);
     setFeedback(null);
     setNotice('');
@@ -83,6 +118,7 @@ function App() {
 
   function exit() {
     clearTimeout(feedbackTimer.current);
+    stopAudio();
     setGame(null);
     setSelected(null);
     setFeedback(null);
@@ -91,6 +127,7 @@ function App() {
 
   function choose(tile) {
     if (feedback || done || game.matched.includes(tile.id)) return;
+    speak(tile.text);
     if (!selected) { setSelected(tile); return; }
     if (selected.id === tile.id) { setSelected(null); return; }
     const correct = game.fixed ? fixedMatches(selected, tile, game.tiles) : matches(selected, tile, set.cards);
@@ -113,10 +150,16 @@ function App() {
     setImportOpen(false);
   }
 
-  return <main className={`app ${game ? 'playing' : ''} ${game?.fixed ? 'fixed-board' : ''}`}>
+  return <main className={`app ${game ? 'playing' : ''} ${game?.fixed ? 'fixed-board' : ''} ${muted ? 'muted' : ''}`}>
     {!game && <><header className="header">
-      <h1>Connect</h1>
-      <button className="text-button" onClick={() => setImportOpen(true)}>Import set</button>
+      <div className="brand">
+        <span className="brand-mark"><AudioLines size={20} /></span>
+        <div><h1>Connect</h1><span className="brand-sub">Ukrainian vocabulary</span></div>
+      </div>
+      <div className="header-actions">
+        <MuteButton muted={muted} onClick={toggleMute} />
+        <button className="text-button" onClick={() => setImportOpen(true)}>Import set</button>
+      </div>
     </header>
 
     <section className="setup" aria-label="Round settings">
@@ -158,7 +201,10 @@ function App() {
     {game &&
       <section className="board" aria-label="Matching board">
         <div className="play-header">
-          <span className="play-label">Match</span>
+          <div className="play-left">
+            <span className="play-label">Match</span>
+            <MuteButton muted={muted} onClick={toggleMute} compact />
+          </div>
           <div className="progress" role="status" aria-live="polite">{game.completed} / {game.total}</div>
           <button className="exit-button" aria-label="Exit round and show settings" title="Exit round" onClick={exit}>×</button>
         </div>
@@ -177,13 +223,16 @@ function App() {
               const state = feedback?.ids.includes(tile.id)
                 ? feedback.correct ? 'correct' : 'wrong'
                 : selected?.id === tile.id ? 'selected' : '';
+              const canSpeak = !!audioMap[tile.text.trim()];
               return <button key={tile.id}
                 className={`tile ${state} ${matched ? 'matched' : ''} ${tile.text.length > 75 ? 'long-text' : ''}`}
                 onClick={() => choose(tile)}
                 disabled={matched || !!feedback}
                 aria-hidden={matched || undefined}
-                aria-pressed={selected?.id === tile.id}>
-                {tile.text}
+                aria-pressed={selected?.id === tile.id}
+                aria-label={matched ? 'Matched pair' : canSpeak ? `${tile.text}, click to hear pronunciation` : tile.text}>
+                <span className="tile-text">{tile.text}</span>
+                {canSpeak && !matched && <span className="speak-icon" aria-hidden="true"><Volume2 size={14} /></span>}
               </button>;
             })}
           </div>}
@@ -191,6 +240,18 @@ function App() {
     {notice && <p className="hint" role="status">{notice}</p>}
     {importOpen && <ImportModal onClose={() => setImportOpen(false)} onImport={importSets} />}
   </main>;
+}
+
+function MuteButton({ muted, onClick, compact = false }) {
+  return <button
+    className={`mute-button ${muted ? 'off' : ''} ${compact ? 'compact' : ''}`}
+    onClick={onClick}
+    aria-pressed={!muted}
+    aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+    title={muted ? 'Turn sound on' : 'Turn sound off'}>
+    {muted ? <VolumeX size={compact ? 16 : 17} /> : <Volume2 size={compact ? 16 : 17} />}
+    {!compact && <span>{muted ? 'Sound off' : 'Sound on'}</span>}
+  </button>;
 }
 
 function ImportModal({ onClose, onImport }) {
