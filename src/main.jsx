@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { AudioLines, Volume2, VolumeX } from 'lucide-react';
 import initialCSV from '../natulang-11-20.csv?raw';
 import firstCSV from '../natulang-1-10.csv?raw';
+import prepplyCSV from '../prepply-cards.txt?raw';
 import { audioMap } from './audioMap.js';
 import { completeMatch, createRound, fixedLayout, fixedMatches, MOBILE_REFILL_BATCH, matches, parseCards, resizeFixedRound } from './game';
 import { addSets, loadLibrary, LIBRARY_STORAGE } from './library';
@@ -11,6 +12,7 @@ import './styles.css';
 const BUILTIN_SETS = [
   { id: 'quizlet-1238239039', name: 'natulang 1–10', cards: parseCards(firstCSV) },
   { id: 'quizlet-1238943914', name: 'natulang 11–20', cards: parseCards(initialCSV) },
+  { id: 'prepply-cards', name: 'prepply cards', cards: parseCards(prepplyCSV) },
 ];
 function initialLibrary() {
   try { return loadLibrary(localStorage, BUILTIN_SETS); }

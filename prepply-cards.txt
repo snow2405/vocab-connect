@@ -1,0 +1,11 @@
+greetings (warm, friendly, polite);Вітаю
+glad to meet you (male speaker);Радий познайомитися
+how are you doing? (formal, polite);Як ваші справи
+good, thank you! And you?;Добре, дякую! А у вас?
+sorry, I'm still just learning Ukrainian;Вибачте, я ще тільки вчу українську
+I didn't quite understand (male);Я не зовсім зрозумів
+please repeat (formal);Повторіть, будь ласка
+wait a minute, let me think...;Зачекайте хвилинку, я подумаю
+I understand everything, but still speak a little;Я все розумію, але ще мало говорю
+tell me, please (polite, formal);Скажіть, будь ласка
+personal pronouns (I, you, he / she / it, we, you (form.) / plur, they);я ти він вона воно ми ви вони

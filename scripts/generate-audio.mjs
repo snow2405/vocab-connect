@@ -7,7 +7,7 @@ import { parseCards } from '../src/game.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const audioDir = path.join(root, 'public', 'audio');
-const sources = ['natulang-1-10.csv', 'natulang-11-20.csv'];
+const sources = ['natulang-1-10.csv', 'natulang-11-20.csv', 'prepply-cards.txt'];
 const voice = 'uk_UA-tetiana-high';
 const cyrillic = /[\u0400-\u04FF]/;
 
