@@ -22,9 +22,9 @@ function initialLibrary() {
 function App() {
   const [library, setLibrary] = useState(initialLibrary);
   const set = library.sets.find(s => s.id === library.selectedId) || library.sets[0];
-  const [mode, setMode] = useState('6');
+  const [mode, setMode] = useState('all');
   const [custom, setCustom] = useState('20');
-  const [boardMode, setBoardMode] = useState('scrolling');
+  const [boardMode, setBoardMode] = useState('fixed');
   const [viewport, setViewport] = useState(() => ({ width: innerWidth, height: innerHeight }));
   const mobile = viewport.width <= 750;
   const layout = fixedLayout(viewport.width, viewport.height, mobile);
