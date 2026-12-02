@@ -5,7 +5,7 @@ import initialCSV from '../natulang-11-20.csv?raw';
 import firstCSV from '../natulang-1-10.csv?raw';
 import prepplyCSV from '../prepply-cards.txt?raw';
 import { audioMap } from './audioMap.js';
-import { completeMatch, createRound, fixedLayout, fixedMatches, MOBILE_REFILL_BATCH, matches, parseCards, resizeFixedRound } from './game';
+import { completeMatch, createRound, fixedLayout, fixedMatches, MOBILE_REFILL_BATCH, matches, normalizeAudioText, parseCards, resizeFixedRound } from './game';
 import { addSets, loadLibrary, LIBRARY_STORAGE } from './library';
 import './styles.css';
 
@@ -65,7 +65,7 @@ function App() {
 
   function speak(text) {
     if (muted) return;
-    const src = audioMap[text.trim()];
+    const src = audioMap[normalizeAudioText(text)];
     if (!src) return;
     stopAudio();
     const audio = new Audio(src);
@@ -225,7 +225,7 @@ function App() {
               const state = feedback?.ids.includes(tile.id)
                 ? feedback.correct ? 'correct' : 'wrong'
                 : selected?.id === tile.id ? 'selected' : '';
-              const canSpeak = !!audioMap[tile.text.trim()];
+              const canSpeak = !!audioMap[normalizeAudioText(tile.text)];
               return <button key={tile.id}
                 className={`tile ${state} ${matched ? 'matched' : ''} ${tile.text.length > 75 ? 'long-text' : ''}`}
                 onClick={() => choose(tile)}

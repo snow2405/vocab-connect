@@ -1,3 +1,10 @@
+export function normalizeAudioText(text) {
+  return String(text ?? '')
+    .normalize('NFC')
+    .replace(/[\u2018\u2019\u201B]/g, "'")
+    .trim();
+}
+
 export function parseCards(text) {
   const source = text.replace(/^\uFEFF/, '').trim();
   if (!source) throw new Error('Add some vocabulary first.');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCards, makeBoard, matches } from '../src/game.js';
+import { parseCards, makeBoard, matches, normalizeAudioText } from '../src/game.js';
 
 test('imports semicolon CSV, optional headers, BOM, and Ukrainian', () => {
   assert.deepEqual(parseCards('\uFEFFTERM;DEFINITION\r\nsure;авжеж\r\nwater;вода'), [
@@ -11,6 +11,12 @@ test('imports tabs and handles quoted delimiters, newlines, and escaped quotes',
   assert.deepEqual(parseCards('term\tdefinition\nhello\tпривіт'), [{ term: 'hello', definition: 'привіт' }]);
   assert.deepEqual(parseCards('"a;b";"say ""hello""\nnext"'), [{ term: 'a;b', definition: 'say "hello"\nnext' }]);
 });
+test('normalizes Ukrainian text for audio lookup', () => {
+  assert.equal(normalizeAudioText('  Вітаю  '), 'Вітаю');
+  assert.equal(normalizeAudioText("сім’я"), "сім'я");
+  assert.equal(normalizeAudioText('сім\x27я'), "сім'я");
+});
+
 test('rejects empty and malformed inputs', () => {
   for (const text of ['', 'word;', 'one;two;three', '"unclosed;value', 'TERM;DEFINITION']) assert.throws(() => parseCards(text));
 });
