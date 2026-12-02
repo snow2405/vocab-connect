@@ -5,6 +5,15 @@ export function normalizeAudioText(text) {
     .trim();
 }
 
+// Piper's Ukrainian phonemizer stops at commas/exclamation marks. Splitting
+// first means every clause is actually spoken.
+export function splitAudioPhrases(text) {
+  return normalizeAudioText(text)
+    .split(/[,;:!?…]+/)
+    .map(part => part.trim())
+    .filter(Boolean);
+}
+
 export function parseCards(text) {
   const source = text.replace(/^\uFEFF/, '').trim();
   if (!source) throw new Error('Add some vocabulary first.');

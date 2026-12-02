@@ -38,7 +38,7 @@ npm install --no-save pipertts
 npm run audio
 ```
 
-Use `FORCE_AUDIO=1 npm run audio` to regenerate every clip after changing the voice settings. The script discovers all `.csv`/`.txt` card files in the project root automatically, skips existing clips unless forced, and trims leading/trailing silence so cards speak promptly. The Piper model downloads into the ignored `models/` folder and is not part of the site.
+Use `FORCE_AUDIO=1 npm run audio` to regenerate every clip after changing the voice settings. The script discovers all `.csv`/`.txt` card files in the project root automatically, splits comma-separated phrases before synthesis (Piper's Ukrainian phonemizer otherwise drops everything after a comma), skips existing clips unless forced, and trims leading/trailing silence so cards speak promptly. The Piper model downloads into the ignored `models/` folder and is not part of the site.
 
 For Vercel, use the **Vite** preset, build command `npm run build`, output `dist`.
 Production deployment: https://vocab-connect.vercel.app (free tier), linked to `snow2405/vocab-connect` for automatic deploys from `main`. Uses system fonts with no external UI resources.

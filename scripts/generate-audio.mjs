@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { PiperNativeTTS } from 'pipertts';
-import { normalizeAudioText, parseCards } from '../src/game.js';
+import { normalizeAudioText, parseCards, splitAudioPhrases } from '../src/game.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const audioDir = path.join(root, 'public', 'audio');
@@ -72,6 +72,47 @@ function trimWavSilence(input, leadPadMs = 10, tailPadMs = 80) {
   return output;
 }
 
+function readWavPcm(wav) {
+  let offset = 12;
+  let sampleRate = 22050;
+  while (offset + 8 <= wav.length) {
+    const id = wav.toString('ascii', offset, offset + 4);
+    const size = wav.readUInt32LE(offset + 4);
+    if (id === 'fmt ') sampleRate = wav.readUInt32LE(offset + 12);
+    if (id === 'data') return { sampleRate, pcm: wav.subarray(offset + 8, offset + 8 + size) };
+    offset += 8 + size + (size % 2);
+  }
+  throw new Error('Invalid WAV data');
+}
+
+function concatWavs(wavs, gapMs = 110) {
+  const parts = wavs.map(readWavPcm);
+  const sampleRate = parts[0].sampleRate;
+  const gap = Buffer.alloc(Math.round(sampleRate * gapMs / 1000) * 2);
+  const chunks = [];
+  parts.forEach((part, index) => {
+    if (index > 0) chunks.push(gap);
+    chunks.push(part.pcm);
+  });
+  const pcm = Buffer.concat(chunks);
+  const output = Buffer.alloc(44 + pcm.length);
+  output.write('RIFF', 0);
+  output.writeUInt32LE(36 + pcm.length, 4);
+  output.write('WAVE', 8);
+  output.write('fmt ', 12);
+  output.writeUInt32LE(16, 16);
+  output.writeUInt16LE(1, 20);
+  output.writeUInt16LE(1, 22);
+  output.writeUInt32LE(sampleRate, 24);
+  output.writeUInt32LE(sampleRate * 2, 28);
+  output.writeUInt16LE(2, 32);
+  output.writeUInt16LE(16, 34);
+  output.write('data', 36);
+  output.writeUInt32LE(pcm.length, 40);
+  pcm.copy(output, 44);
+  return output;
+}
+
 mkdirSync(audioDir, { recursive: true });
 
 const texts = new Set();
@@ -99,9 +140,14 @@ for (const [index, text] of sorted.entries()) {
     reused++;
     continue;
   }
-  const { audio } = await tts.synthesize(text, synthesis);
-  if (!audio || audio.length < 1000) throw new Error(`Empty audio generated for "${text}".`);
-  writeFileSync(path.join(audioDir, file), trimWavSilence(audio));
+  const phrases = splitAudioPhrases(text);
+  const clips = [];
+  for (const phrase of phrases) {
+    const { audio } = await tts.synthesize(phrase, synthesis);
+    if (!audio || audio.length < 1000) throw new Error(`Empty audio generated for "${phrase}".`);
+    clips.push(trimWavSilence(audio));
+  }
+  writeFileSync(path.join(audioDir, file), concatWavs(clips));
   generated++;
   if ((index + 1) % 25 === 0) console.log(`${index + 1}/${sorted.length} generated`);
 }

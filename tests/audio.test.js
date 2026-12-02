@@ -10,6 +10,18 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cyrillic = /[\u0400-\u04FF]/;
 const cardFiles = readdirSync(root).filter(file => /\.(csv|txt)$/i.test(file)).sort();
 
+function wavDuration(wav) {
+  const sampleRate = wav.readUInt32LE(24);
+  let offset = 12;
+  while (offset + 8 <= wav.length) {
+    const id = wav.toString('ascii', offset, offset + 4);
+    const size = wav.readUInt32LE(offset + 4);
+    if (id === 'data') return size / 2 / sampleRate;
+    offset += 8 + size + (size % 2);
+  }
+  return 0;
+}
+
 function leadingSilence(wav) {
   const sampleRate = wav.readUInt32LE(24);
   let offset = 12;
@@ -46,6 +58,18 @@ test('every Ukrainian card side in every set has a generated audio clip', () => 
         assert.ok(leadingSilence(wav) < 0.25, `Long leading silence for "${text}"`);
       }
     }
+  }
+});
+
+test('multi-clause clips speak every phrase', () => {
+  const cases = [
+    ['Добре, дякую! А у вас?', 1.5],
+    ['Вибачте, я ще тільки вчу українську', 1.3],
+    ['Зачекайте хвилинку, я подумаю', 2.0],
+  ];
+  for (const [text, minimum] of cases) {
+    const wav = readFileSync(path.join(root, 'public', audioMap[text]));
+    assert.ok(wavDuration(wav) > minimum, `"${text}" is only ${wavDuration(wav).toFixed(2)}s`);
   }
 });
 

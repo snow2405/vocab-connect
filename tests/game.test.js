@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCards, makeBoard, matches, normalizeAudioText } from '../src/game.js';
+import { parseCards, makeBoard, matches, normalizeAudioText, splitAudioPhrases } from '../src/game.js';
 
 test('imports semicolon CSV, optional headers, BOM, and Ukrainian', () => {
   assert.deepEqual(parseCards('\uFEFFTERM;DEFINITION\r\nsure;авжеж\r\nwater;вода'), [
@@ -15,6 +15,12 @@ test('normalizes Ukrainian text for audio lookup', () => {
   assert.equal(normalizeAudioText('  Вітаю  '), 'Вітаю');
   assert.equal(normalizeAudioText("сім’я"), "сім'я");
   assert.equal(normalizeAudioText('сім\x27я'), "сім'я");
+});
+
+test('splits comma-separated phrases so every clause is synthesized', () => {
+  assert.deepEqual(splitAudioPhrases('Добре, дякую! А у вас?'), ['Добре', 'дякую', 'А у вас']);
+  assert.deepEqual(splitAudioPhrases('Зачекайте хвилинку, я подумаю'), ['Зачекайте хвилинку', 'я подумаю']);
+  assert.deepEqual(splitAudioPhrases('Вітаю'), ['Вітаю']);
 });
 
 test('rejects empty and malformed inputs', () => {
