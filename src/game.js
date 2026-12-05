@@ -83,22 +83,25 @@ export function matches(a, b, cards) {
 
 export function fixedLayout(width, height, mobile = false) {
   // Account for the same side padding and header/footer space the CSS uses.
-  const gap = mobile ? 9 : 14;
+  const narrowMobile = mobile && width < 360;
+  const gap = mobile ? 8 : 14;
   const sidePadding = mobile ? 16 : Math.min(120, width * 0.06);
   const topSpace = mobile ? 66 : 100;
   const bottomSpace = mobile ? 20 : 48;
   const contentWidth = Math.max(160, Math.min(1500, width) - 2 * sidePadding);
   const contentHeight = Math.max(180, height - topSpace - bottomSpace);
+  const mobileTileHeight = narrowMobile ? 88 : 86;
 
   const columns = mobile
-    ? 2
+    ? narrowMobile ? 2 : 3
     : Math.max(2, Math.min(4, Math.floor((contentWidth + gap) / (190 + gap))));
-  const rows = Math.max(2, Math.min(mobile ? 5 : 4, Math.floor((contentHeight + gap) / (110 + gap))));
+  const rows = mobile
+    ? Math.max(2, Math.min(8, Math.floor((contentHeight + gap) / (mobileTileHeight + gap))))
+    : Math.max(2, Math.min(4, Math.floor((contentHeight + gap) / (110 + gap))));
   const capacity = Math.floor(columns * rows / 2) * 2;
-  const tileHeight = Math.max(
-    mobile ? 104 : 110,
-    Math.min(mobile ? 140 : 160, (contentHeight - (rows - 1) * gap) / rows),
-  );
+  const tileHeight = mobile
+    ? Math.max(narrowMobile ? 82 : 84, Math.min(112, (contentHeight - (rows - 1) * gap) / rows))
+    : Math.max(110, Math.min(160, (contentHeight - (rows - 1) * gap) / rows));
   return { columns, rows, capacity, gap, tileHeight };
 }
 

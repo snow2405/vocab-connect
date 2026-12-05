@@ -81,8 +81,12 @@ test('layout reserves an even screen-sized capacity', () => {
   const narrow = fixedLayout(760, 800);
   assert.ok(narrow.columns < 4);
   const mobile = fixedLayout(390, 844, true);
-  assert.equal(mobile.columns, 2);
-  assert.ok(mobile.tileHeight <= 140);
+  assert.equal(mobile.columns, 3);
+  assert.ok(mobile.capacity >= 20);
+  assert.ok(mobile.tileHeight >= 84 && mobile.tileHeight <= 112);
+  const smallPhone = fixedLayout(320, 568, true);
+  assert.equal(smallPhone.columns, 2);
+  assert.ok(smallPhone.capacity >= 10);
 });
 test('ambiguous duplicate words leave a valid visible pair', () => {
   let game = createRound([{ term: 'same', definition: 'a' }, { term: 'same', definition: 'b' }], 2, true, 4);

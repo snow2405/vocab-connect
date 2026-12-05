@@ -193,11 +193,14 @@ select { min-width: 85px; }
   .brand-mark { width: 34px; height: 34px; }
   .speak-icon { right: 5px; bottom: 5px; }
   .fullscreen-setting input { width: 18px; height: 18px; }
-  .tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+  .tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .tile { min-height: 104px; font-size: 13px; padding: 12px 8px; }
   .tile.long-text { font-size: 11px; }
-  .playing .tile { min-height: 130px; }
+  .playing .tile { min-height: 118px; }
   .fixed-board.playing .tile { min-height: 0; }
+  .fixed-board .tile { padding: 8px 5px; font-size: clamp(10px, 2.8vw, 13px); line-height: 1.35; }
+  .fixed-board .tile.long-text { font-size: clamp(9px, 2.4vw, 11px); }
+  .fixed-board .speak-icon { right: 4px; bottom: 3px; transform: scale(.8); transform-origin: bottom right; }
   .play-header { min-height: 66px; grid-template-columns: 1fr auto; padding-top: 0; }
   .play-label { display: none; }
   .progress { text-align: left; }
@@ -213,9 +216,13 @@ select { min-width: 85px; }
   .controls { gap: 8px; }
   .pair-control { font-size: 11px; gap: 4px; }
   .pair-control select { min-width: 0; }
-  .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tile { min-height: 105px; }
+  .tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tile { min-height: 100px; font-size: 11px; padding: 10px 6px; }
+  .tile.long-text { font-size: 10px; }
   .modal { padding: 22px; }
+}
+@media (max-width: 359px) {
+  .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }

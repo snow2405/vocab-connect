@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AudioLines, Volume2, VolumeX } from 'lucide-react';
 import initialCSV from '../natulang-11-20.csv?raw';
@@ -8,7 +8,7 @@ import prepply2CSV from '../prepply-2.txt?raw';
 import thirdCSV from '../natulang-21-30.csv?raw';
 import { audioMap } from './audioMap.js';
 import { completeMatch, createRound, fixedLayout, fixedMatches, MOBILE_REFILL_BATCH, matches, normalizeAudioText, parseCards, resizeFixedRound } from './game';
-import { addSets, loadLibrary, LIBRARY_STORAGE } from './library';
+import { addSets, ALL_SET_ID, combineSets, loadLibrary, LIBRARY_STORAGE } from './library';
 import './styles.css';
 
 const BUILTIN_SETS = [
@@ -18,14 +18,24 @@ const BUILTIN_SETS = [
   { id: 'prepply-cards', name: 'prepply 1', cards: parseCards(prepplyCSV) },
   { id: 'prepply-2', name: 'prepply 2', cards: parseCards(prepply2CSV) },
 ];
+const DEFAULT_ALL_KEY = 'connect-default-all-v1';
 function initialLibrary() {
-  try { return loadLibrary(localStorage, BUILTIN_SETS); }
-  catch { return { sets: BUILTIN_SETS, selectedId: BUILTIN_SETS[0].id }; }
+  try {
+    const loaded = loadLibrary(localStorage, BUILTIN_SETS);
+    // One-time migration: open on the combined "all" set after this update.
+    if (localStorage.getItem(DEFAULT_ALL_KEY) !== '1') {
+      localStorage.setItem(DEFAULT_ALL_KEY, '1');
+      return { ...loaded, selectedId: ALL_SET_ID };
+    }
+    return loaded;
+  } catch { return { sets: BUILTIN_SETS, selectedId: ALL_SET_ID }; }
 }
 
 function App() {
   const [library, setLibrary] = useState(initialLibrary);
-  const set = library.sets.find(s => s.id === library.selectedId) || library.sets[0];
+  const allSet = useMemo(() => combineSets(library.sets), [library.sets]);
+  const availableSets = useMemo(() => [allSet, ...library.sets], [allSet, library.sets]);
+  const set = availableSets.find(s => s.id === library.selectedId) || availableSets[0];
   const [mode, setMode] = useState('all');
   const [custom, setCustom] = useState('20');
   const [boardMode, setBoardMode] = useState('fixed');
@@ -171,7 +181,7 @@ function App() {
     <section className="setup" aria-label="Round settings">
       <div className="set-info">
         <select className="set-selector" aria-label="Vocabulary set" value={set.id} onChange={e => setLibrary(l => ({ ...l, selectedId: e.target.value }))}>
-          {library.sets.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          {availableSets.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
         <span>{set.cards.length} pairs</span>
       </div>

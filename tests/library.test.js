@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addSets, loadLibrary, LIBRARY_STORAGE, LEGACY_STORAGE } from '../src/library.js';
+import { addSets, ALL_SET_ID, combineSets, loadLibrary, LIBRARY_STORAGE, LEGACY_STORAGE } from '../src/library.js';
 import { parseCards } from '../src/game.js';
 
 const builtins = [
@@ -15,6 +15,16 @@ test('both downloaded sets are complete and available by default', () => {
   assert.equal(library.selectedId, 'one');
   assert.equal(builtins[0].cards.at(-1).term, 'I learn Ukrainian every day');
 });
+test('all set combines every set and drops exact duplicate pairs', () => {
+  const extra = { id: 'three', name: 'Extra', cards: [{ term: 'one', definition: 'один' }, { term: 'new', definition: 'новий' }] };
+  const all = combineSets([...builtins, extra]);
+  assert.equal(all.id, ALL_SET_ID);
+  assert.equal(all.name, 'all');
+  assert.equal(all.cards.length, builtins[0].cards.length + builtins[1].cards.length + 2);
+  assert.equal(all.cards.filter(c => c.term === 'one').length, 1);
+  assert.equal(combineSets([all, ...builtins]).cards.length, builtins[0].cards.length + builtins[1].cards.length);
+});
+
 test('migrates a previous import without losing either built-in', () => {
   const legacy = { name: 'Custom words', cards: [{ term: 'one', definition: 'один' }] };
   const library = loadLibrary(storage({ [LEGACY_STORAGE]: JSON.stringify(legacy) }), builtins);
