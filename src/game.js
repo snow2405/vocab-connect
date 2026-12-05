@@ -86,11 +86,11 @@ export function fixedLayout(width, height, mobile = false) {
   const narrowMobile = mobile && width < 360;
   const gap = mobile ? 8 : 14;
   const sidePadding = mobile ? 16 : Math.min(120, width * 0.06);
-  const topSpace = mobile ? 66 : 100;
+  const topSpace = mobile ? 60 : 100;
   const bottomSpace = mobile ? 20 : 48;
   const contentWidth = Math.max(160, Math.min(1500, width) - 2 * sidePadding);
   const contentHeight = Math.max(180, height - topSpace - bottomSpace);
-  const mobileTileHeight = narrowMobile ? 88 : 86;
+  const mobileTileHeight = narrowMobile ? 84 : 80;
 
   const columns = mobile
     ? narrowMobile ? 2 : 3
@@ -100,7 +100,7 @@ export function fixedLayout(width, height, mobile = false) {
     : Math.max(2, Math.min(4, Math.floor((contentHeight + gap) / (110 + gap))));
   const capacity = Math.floor(columns * rows / 2) * 2;
   const tileHeight = mobile
-    ? Math.max(narrowMobile ? 82 : 84, Math.min(112, (contentHeight - (rows - 1) * gap) / rows))
+    ? Math.max(narrowMobile ? 78 : 80, Math.min(112, (contentHeight - (rows - 1) * gap) / rows))
     : Math.max(110, Math.min(160, (contentHeight - (rows - 1) * gap) / rows));
   return { columns, rows, capacity, gap, tileHeight };
 }

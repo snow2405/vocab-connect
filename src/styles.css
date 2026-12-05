@@ -172,9 +172,10 @@ select { min-width: 85px; }
 @media (max-width: 750px) {
   .app { padding: 0 16px 20px; }
   .fixed-board .tile-grid { min-width: 0; }
-  .header, .fixed-board .play-header { padding: 23px 0; }
+  .header { padding: 16px 0; }
   .fixed-board { padding-bottom: 20px; }
-  .fixed-board .play-header { min-height: 66px; margin-bottom: 0; }
+  .fixed-board .play-header { min-height: 56px; height: 56px; padding: 0; margin-bottom: 0; }
+  .play-header .progress { padding: 0; }
   .setup { align-items: stretch; flex-direction: column; gap: 20px; padding: 18px 0; }
   .set-info { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .set-selector { min-width: 0; flex: 1; max-width: 58vw; }

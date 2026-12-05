@@ -83,7 +83,7 @@ test('layout reserves an even screen-sized capacity', () => {
   const mobile = fixedLayout(390, 844, true);
   assert.equal(mobile.columns, 3);
   assert.ok(mobile.capacity >= 20);
-  assert.ok(mobile.tileHeight >= 84 && mobile.tileHeight <= 112);
+  assert.ok(mobile.tileHeight >= 80 && mobile.tileHeight <= 112);
   const smallPhone = fixedLayout(320, 568, true);
   assert.equal(smallPhone.columns, 2);
   assert.ok(smallPhone.capacity >= 10);
