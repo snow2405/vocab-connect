@@ -125,10 +125,10 @@ export function resizeFixedRound(game, capacity) {
 
 export const REFILL_BATCH = 3;
 
-export function createRound(cards, count, fixed = false, capacity = 2, batch = REFILL_BATCH) {
+export function createRound(cards, count, fixed = false, capacity = 2, batch = REFILL_BATCH, pageRefill = false) {
   const game = {
     tiles: makeBoard(cards, count), matched: [], completed: 0, total: Math.min(count, cards.length),
-    fixed, queue: [], pending: 0, refillBatch: batch,
+    fixed, queue: [], pending: 0, refillBatch: batch, pageRefill,
   };
   return fixed ? resizeFixedRound(game, capacity) : game;
 }
@@ -154,11 +154,16 @@ export function completeMatch(game, ids, capacity = game.tiles.length, batch = R
   });
   let queue = [...game.queue];
   const pending = (game.pending || 0) + 1;
-  // Wait for a batch, but refill leftover pairs near the end so the board never gets stuck.
-  const lowQueue = queue.length <= batch;
-  if (pending >= batch || lowQueue) {
-    const empty = tiles.reduce((n, tile) => n + (tile ? 0 : 1), 0);
-    const refillCount = Math.min(empty / 2, queue.length, batch);
+  const empty = tiles.reduce((n, tile) => n + (tile ? 0 : 1), 0);
+  const effectiveBatch = game.pageRefill
+    ? Math.max(1, Math.floor(tiles.length / 2))
+    : batch || game.refillBatch || REFILL_BATCH;
+  // "Fill in pages" waits for an empty board. Otherwise batch-refill every few
+  // pairs, but still use leftover cards near the end so the board never gets stuck.
+  const lowQueue = !game.pageRefill && queue.length <= effectiveBatch;
+  const emptyPage = game.pageRefill && empty === tiles.length && queue.length > 0;
+  if (pending >= effectiveBatch || lowQueue || emptyPage) {
+    const refillCount = Math.min(empty / 2, queue.length, effectiveBatch);
     const fresh = shuffle(queue.splice(0, refillCount).flat());
     let index = 0;
     for (let i = 0; i < tiles.length && index < fresh.length; i++) if (!tiles[i]) tiles[i] = fresh[index++];

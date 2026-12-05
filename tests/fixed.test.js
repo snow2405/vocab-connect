@@ -7,7 +7,8 @@ function check(game) {
   const visible = game.tiles.filter(Boolean);
   for (const tile of visible) assert.equal(visible.filter(t => t.pair === tile.pair).length, 2);
   assert.equal(visible.length + game.queue.flat().length, (game.total - game.completed) * 2);
-  assert.ok(game.pending < (game.refillBatch || REFILL_BATCH));
+  const batch = game.pageRefill ? Math.floor(game.tiles.length / 2) : (game.refillBatch || REFILL_BATCH);
+  assert.ok(game.pending < batch);
 }
 test('fixed round keeps every remaining pair valid until the set is exhausted', () => {
   let game = createRound(cards, 50, true, 20, REFILL_BATCH);
@@ -36,6 +37,21 @@ test('fixed round refills only after three pairs', () => {
   assert.deepEqual(counts, [2, 4, 0, 2, 4, 0]);
   check(game);
 });
+test('fill-in-pages refills only after the board is empty', () => {
+  let game = createRound(cards, 30, true, 8, REFILL_BATCH, true);
+  assert.equal(game.pageRefill, true);
+  const empties = [];
+  for (let i = 0; i < 4; i++) {
+    const first = game.tiles.find(Boolean);
+    game = completeMatch(game, game.tiles.filter(t => t?.pair === first.pair).map(t => t.id), 8);
+    empties.push(game.tiles.filter(t => !t).length);
+    check(game);
+  }
+  assert.deepEqual(empties, [2, 4, 6, 0]);
+  assert.ok(game.tiles.every(Boolean));
+  assert.equal(game.pending, 0);
+});
+
 test('resizing preserves progress and every remaining pair', () => {
   let game = createRound(cards, 50, true, 20);
   const first = game.tiles[0];

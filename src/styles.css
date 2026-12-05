@@ -21,6 +21,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .app.playing { max-width: 1500px; }
 .fullscreen-setting { display: flex; align-items: center; gap: 8px; margin-top: 20px; font-size: 13px; color: #778397; cursor: pointer; width: fit-content; }
 .fullscreen-setting input { accent-color: #2865cf; width: 15px; height: 15px; margin: 0; }
+.setting-hint { margin-left: 8px; color: #9aa5b4; font-size: 11px; }
 .play-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 80px; margin-bottom: 8px; }
 .play-label { font-size: 14px; color: #778397; }
 .play-header .progress { padding: 0; }

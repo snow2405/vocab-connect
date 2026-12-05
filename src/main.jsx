@@ -7,7 +7,7 @@ import prepplyCSV from '../prepply-cards.txt?raw';
 import prepply2CSV from '../prepply-2.txt?raw';
 import thirdCSV from '../natulang-21-30.csv?raw';
 import { audioMap } from './audioMap.js';
-import { completeMatch, createRound, fixedLayout, fixedMatches, matches, normalizeAudioText, parseCards, resizeFixedRound } from './game';
+import { completeMatch, createRound, fixedLayout, fixedMatches, matches, normalizeAudioText, parseCards, REFILL_BATCH, resizeFixedRound } from './game';
 import { addSets, ALL_SET_ID, combineSets, loadLibrary, LIBRARY_STORAGE } from './library';
 import './styles.css';
 
@@ -48,6 +48,9 @@ function App() {
   const [importOpen, setImportOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(() => {
     try { return localStorage.getItem('connect-fullscreen') === 'true'; } catch { return false; }
+  });
+  const [pageRefill, setPageRefill] = useState(() => {
+    try { return localStorage.getItem('connect-page-refill') === 'true'; } catch { return false; }
   });
   const [notice, setNotice] = useState('');
   const [muted, setMuted] = useState(() => {
@@ -128,7 +131,7 @@ function App() {
     setSelected(null);
     setFeedback(null);
     setNotice('');
-    setGame(createRound(set.cards, count, boardMode === 'fixed', layout.capacity));
+    setGame(createRound(set.cards, count, boardMode === 'fixed', layout.capacity, REFILL_BATCH, pageRefill));
   }
 
   function exit() {
@@ -210,6 +213,14 @@ function App() {
       }} />
       Play in fullscreen
     </label>
+    {boardMode === 'fixed' && <label className="fullscreen-setting">
+      <input type="checkbox" checked={pageRefill} onChange={e => {
+        setPageRefill(e.target.checked);
+        try { localStorage.setItem('connect-page-refill', String(e.target.checked)); } catch {}
+      }} />
+      Fill in pages
+      <span className="setting-hint">Refill only when the screen is empty</span>
+    </label>}
     {(!validCount || requested > set.cards.length) && <p className="hint">{validCount ? `Using all ${set.cards.length} pairs in this set.` : 'Enter a positive whole number.'}</p>}
     </>}
 
