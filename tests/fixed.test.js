@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRound, resizeFixedRound, completeMatch, fixedMatches, fixedLayout, REFILL_BATCH, MOBILE_REFILL_BATCH } from '../src/game.js';
+import { createRound, resizeFixedRound, completeMatch, fixedMatches, fixedLayout, REFILL_BATCH } from '../src/game.js';
 
 const cards = Array.from({ length: 50 }, (_, i) => ({ term: `term${i}`, definition: `definition${i}` }));
 function check(game) {
@@ -53,16 +53,16 @@ test('small sets fit in a larger board without duplicate vocabulary', () => {
   assert.equal(game.queue.length, 0);
   check(game);
 });
-test('mobile refills two pairs at a time', () => {
-  let game = createRound(cards, 20, true, 8, MOBILE_REFILL_BATCH);
-  assert.equal(game.refillBatch, 2);
-  const first = game.tiles[0];
-  game = completeMatch(game, game.tiles.filter(t => t?.pair === first.pair).map(t => t.id), 8, MOBILE_REFILL_BATCH);
-  assert.equal(game.tiles.filter(t => !t).length, 2);
-  assert.equal(game.pending, 1);
-  const second = game.tiles.find(Boolean);
-  game = completeMatch(game, game.tiles.filter(t => t?.pair === second.pair).map(t => t.id), 8, MOBILE_REFILL_BATCH);
-  assert.ok(game.tiles.every(Boolean));
+test('small boards use the same three-pair refill batch', () => {
+  let game = createRound(cards, 20, true, 8);
+  assert.equal(game.refillBatch, REFILL_BATCH);
+  const empties = [];
+  for (let i = 0; i < 3; i++) {
+    const first = game.tiles.find(Boolean);
+    game = completeMatch(game, game.tiles.filter(t => t?.pair === first.pair).map(t => t.id), 8);
+    empties.push(game.tiles.filter(t => !t).length);
+  }
+  assert.deepEqual(empties, [2, 4, 0]);
   assert.equal(game.pending, 0);
   check(game);
 });

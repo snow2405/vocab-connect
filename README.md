@@ -17,7 +17,7 @@ Open the localhost URL printed by Vite.
 - Minimal blue-and-white board with randomized rounds, matching feedback, and a progress count.
 - Optional fullscreen. Setup controls stay hidden during rounds; exit with × to change settings.
 - **Scrolling:** all selected pairs on one scrollable board.
-- **Infinite-fixed:** screen-sized board that refills matched slots with new complete pairs until the selected round is finished. Desktop refills after every 3 pairs; phones use 2. Every active card has a match on screen. Layout and card heights respond to window size, with side margins matching the scrolling board.
+- **Infinite-fixed:** screen-sized board that refills matched slots with new complete pairs until the selected round is finished. All screen sizes refill after every 3 pairs. Every active card has a match on screen. Layout and card heights respond to window size, with side margins matching the scrolling board.
 - Import semicolon CSV or tab-separated Quizlet exports (paste or file).
 - Select a vocabulary set before starting. Import multiple CSV files at once; imports add to your library rather than replacing earlier sets.
 - Library and selection saved in this browser's local storage, with migration of previously imported vocabulary.

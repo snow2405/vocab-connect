@@ -124,7 +124,6 @@ export function resizeFixedRound(game, capacity) {
 }
 
 export const REFILL_BATCH = 3;
-export const MOBILE_REFILL_BATCH = 2;
 
 export function createRound(cards, count, fixed = false, capacity = 2, batch = REFILL_BATCH) {
   const game = {

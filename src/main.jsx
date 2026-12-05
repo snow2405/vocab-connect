@@ -7,7 +7,7 @@ import prepplyCSV from '../prepply-cards.txt?raw';
 import prepply2CSV from '../prepply-2.txt?raw';
 import thirdCSV from '../natulang-21-30.csv?raw';
 import { audioMap } from './audioMap.js';
-import { completeMatch, createRound, fixedLayout, fixedMatches, MOBILE_REFILL_BATCH, matches, normalizeAudioText, parseCards, resizeFixedRound } from './game';
+import { completeMatch, createRound, fixedLayout, fixedMatches, matches, normalizeAudioText, parseCards, resizeFixedRound } from './game';
 import { addSets, ALL_SET_ID, combineSets, loadLibrary, LIBRARY_STORAGE } from './library';
 import './styles.css';
 
@@ -128,8 +128,7 @@ function App() {
     setSelected(null);
     setFeedback(null);
     setNotice('');
-    const batch = mobile ? MOBILE_REFILL_BATCH : 3;
-    setGame(createRound(set.cards, count, boardMode === 'fixed', layout.capacity, batch));
+    setGame(createRound(set.cards, count, boardMode === 'fixed', layout.capacity));
   }
 
   function exit() {
