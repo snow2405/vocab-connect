@@ -1,0 +1,13 @@
+days of the week;дні тижня
+Monday;понеділок
+Tuesday;вівторок
+Wednesday;середа
+Thursday;четвер
+Friday;п'ятниця
+Saturday;субота
+Sunday;неділя
+seasons;пори року
+spring;весна
+summer;літо
+autumn (fall);осінь
+winter;зима

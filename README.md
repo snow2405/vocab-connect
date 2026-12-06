@@ -1,6 +1,6 @@
 # Vocab Connect
 
-A local-first React matching game. Includes **natulang 1–10** (111 pairs), **natulang 11–20** (84 pairs), **natulang 21–30** (93 pairs), and two Preply lesson sets: **prepply 1** (11 pairs, [Quizlet set](https://quizlet.com/gb/1241828766/prepply-1-flash-cards/)) and **prepply 2** (30 pairs, At the Door, Gifts & Compliments).
+A local-first React matching game. Includes **natulang 1–10** (111 pairs), **natulang 11–20** (84 pairs), **natulang 21–30** (93 pairs), and three Preply lesson sets: **prepply 1** (11 pairs, [Quizlet set](https://quizlet.com/gb/1241828766/prepply-1-flash-cards/)), **prepply 2** (30 pairs, At the Door, Gifts & Compliments, [Quizlet set](https://quizlet.com/gb/1243583778/prepply-2-flash-cards/)) and **prepply 3** (13 pairs, days of the week and seasons, [Quizlet set](https://quizlet.com/gb/1243876642/prepply-3-flash-cards/)).
 
 ## Run locally
 

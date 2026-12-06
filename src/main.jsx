@@ -5,6 +5,7 @@ import initialCSV from '../natulang-11-20.csv?raw';
 import firstCSV from '../natulang-1-10.csv?raw';
 import prepplyCSV from '../prepply-cards.txt?raw';
 import prepply2CSV from '../prepply-2.txt?raw';
+import prepply3CSV from '../prepply-3.txt?raw';
 import thirdCSV from '../natulang-21-30.csv?raw';
 import { audioMap } from './audioMap.js';
 import { completeMatch, createRound, fixedLayout, fixedMatches, matches, normalizeAudioText, parseCards, REFILL_BATCH, resizeFixedRound } from './game';
@@ -17,6 +18,7 @@ const BUILTIN_SETS = [
   { id: 'quizlet-1243582177', name: 'natulang 21–30', cards: parseCards(thirdCSV) },
   { id: 'prepply-cards', name: 'prepply 1', cards: parseCards(prepplyCSV) },
   { id: 'prepply-2', name: 'prepply 2', cards: parseCards(prepply2CSV) },
+  { id: 'prepply-3', name: 'prepply 3', cards: parseCards(prepply3CSV) },
 ];
 const DEFAULT_ALL_KEY = 'connect-default-all-v1';
 function initialLibrary() {
