@@ -1,0 +1,30 @@
+we met;Ми познайомилися
+at work;на роботі
+at university;в університеті
+through friends;через друзів
+while travelling / on a trip;у подорожі
+online;онлайн
+in an app;у додатку
+for a year;уже рік
+for two years;два роки
+for half a year;півроку
+for several months;декілька місяців
+kind (feminine);добра
+smart (feminine);розумна
+cheerful (feminine);весела
+caring (feminine);турботлива
+I love her very much;я її дуже люблю
+we feel good together;нам разом дуже добре
+we have fun together;нам разом дуже весело
+she is the best;вона найкраща
+how was your day;як пройшов ваш день
+what do you like doing in your free time (formal);що ви любите робити у вільний час
+where do you like to relax;де ви любите відпочивати
+and do you like travelling;а ви любите подорожувати
+where do you work (formal);де ви працюєте
+what do you like cooking (formal);що ви любите готувати
+when;коли
+usually;зазвичай
+to relax;відпочивати
+and you;а ви
+come in, sit down (formal);проходьте, сідайте
