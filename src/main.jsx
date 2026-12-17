@@ -13,6 +13,9 @@ import { audioMap } from './audioMap.js';
 import { completeMatch, createRound, fixedLayout, fixedMatches, matches, normalizeAudioText, parseCards, REFILL_BATCH, resizeFixedRound } from './game';
 import { addSets, ALL_SET_ID, combineSets, loadLibrary, LIBRARY_STORAGE } from './library';
 import './styles.css';
+import { Situations } from './Situations.jsx';
+import { Grammar } from './Grammar.jsx';
+import { grammarFromHash } from './grammar.js';
 
 const BUILTIN_SETS = [
   { id: 'quizlet-1238239039', name: 'natulang 1–10', cards: parseCards(firstCSV) },
@@ -49,6 +52,8 @@ function App() {
   const mobile = viewport.width <= 750;
   const layout = fixedLayout(viewport.width, viewport.height, mobile);
   const [game, setGame] = useState(null);
+  const [initialGrammar, setInitialGrammar] = useState(() => grammarFromHash(location.hash));
+  const [section, setSection] = useState(initialGrammar ? 'Grammar' : 'Match');
   const [selected, setSelected] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -125,13 +130,17 @@ function App() {
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
-  function start() {
-    if (!validCount) return;
+  function enterFullscreen() {
     if (fullscreen && !document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().catch(() => {
         setNotice('Fullscreen isn’t available in this browser.');
       });
     }
+  }
+
+  function start() {
+    if (!validCount) return;
+    enterFullscreen();
     clearTimeout(feedbackTimer.current);
     stopAudio();
     setSelected(null);
@@ -174,18 +183,44 @@ function App() {
     setImportOpen(false);
   }
 
-  return <main className={`app ${game ? 'playing' : ''} ${game?.fixed ? 'fixed-board' : ''} ${muted ? 'muted' : ''}`}>
-    {!game && <><header className="header">
+  const header = <><header className="header">
       <div className="brand">
         <span className="brand-mark"><AudioLines size={20} /></span>
         <div><h1>Connect</h1><span className="brand-sub">Ukrainian vocabulary</span></div>
       </div>
-      <div className="header-actions">
+      {section === 'Match' && <div className="header-actions">
         <MuteButton muted={muted} onClick={toggleMute} />
         <button className="text-button" onClick={() => setImportOpen(true)}>Import set</button>
-      </div>
+      </div>}
     </header>
+    <div className="game-switch" role="group" aria-label="Section">
+      {['Match', 'Situations', 'Grammar'].map(name =>
+        <button key={name} aria-pressed={section === name} onClick={() => {
+          if (initialGrammar && name !== 'Grammar') {
+            history.replaceState(null, '', location.pathname + location.search);
+            setInitialGrammar(null);
+          }
+          setSection(name);
+        }}>{name}</button>)}
+    </div></>;
 
+  const fullscreenSetting = <label className="fullscreen-setting">
+    <input type="checkbox" checked={fullscreen} onChange={e => {
+      setFullscreen(e.target.checked);
+      try { localStorage.setItem('connect-fullscreen', String(e.target.checked)); } catch {}
+    }} />
+    Play in fullscreen
+  </label>;
+
+  if (section === 'Grammar') return <main className="app">{header}<Grammar initialSelection={initialGrammar}/></main>;
+
+  if (section === 'Situations') return <main className="app">
+    <Situations header={header} fullscreenSetting={fullscreenSetting} enterFullscreen={enterFullscreen} onExit={exit} />
+    {notice && <p className="hint" role="status">{notice}</p>}
+  </main>;
+
+  return <main className={`app ${game ? 'playing' : ''} ${game?.fixed ? 'fixed-board' : ''} ${muted ? 'muted' : ''}`}>
+    {!game && <>{header}
     <section className="setup" aria-label="Round settings">
       <div className="set-info">
         <select className="set-selector" aria-label="Vocabulary set" value={set.id} onChange={e => setLibrary(l => ({ ...l, selectedId: e.target.value }))}>
@@ -212,13 +247,7 @@ function App() {
         <button className="primary" disabled={!validCount} onClick={start}>{game ? 'New round' : 'Start'}</button>
       </div>
     </section>
-    <label className="fullscreen-setting">
-      <input type="checkbox" checked={fullscreen} onChange={e => {
-        setFullscreen(e.target.checked);
-        try { localStorage.setItem('connect-fullscreen', String(e.target.checked)); } catch {}
-      }} />
-      Play in fullscreen
-    </label>
+    {fullscreenSetting}
     {boardMode === 'fixed' && <label className="fullscreen-setting">
       <input type="checkbox" checked={pageRefill} onChange={e => {
         setPageRefill(e.target.checked);

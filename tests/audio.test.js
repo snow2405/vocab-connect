@@ -8,7 +8,7 @@ import { audioMap, AUDIO_VOICE } from '../src/audioMap.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cyrillic = /[\u0400-\u04FF]/;
-const cardFiles = readdirSync(root).filter(file => /\.(csv|txt)$/i.test(file)).sort();
+const cardFiles = readdirSync(root).filter(file => /\.(csv|txt)$/i.test(file) && file !== 'natulang-image-search-links.csv').sort();
 
 function wavDuration(wav) {
   const sampleRate = wav.readUInt32LE(24);

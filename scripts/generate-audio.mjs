@@ -8,7 +8,7 @@ import { normalizeAudioText, parseCards, splitAudioPhrases } from '../src/game.j
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const audioDir = path.join(root, 'public', 'audio');
 const sources = readdirSync(root)
-  .filter(file => /\.(csv|txt)$/i.test(file))
+  .filter(file => /\.(csv|txt)$/i.test(file) && file !== 'natulang-image-search-links.csv')
   .sort();
 const voice = 'uk_UA-tetiana-high';
 // Bump this whenever voice settings change so filenames and browser caches change too.
